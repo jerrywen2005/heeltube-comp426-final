@@ -15,7 +15,7 @@ import { requireSubject } from "@/server/auth/subject";
 import { db } from "@/server/db";
 import { json, readQuery, route } from "@/server/http";
 import { SearchQuery } from "@/server/models/inputs";
-import type { Channel, Video } from "@/server/models/responses";
+import type { Channel, SearchResults, Video } from "@/server/models/responses";
 import { toChannels } from "@/server/queries/channels";
 import { findVideos } from "@/server/queries/videos";
 
@@ -34,7 +34,7 @@ export const GET = route(async (req) => {
       columns: { channelId: true },
     });
     channelIds = subscriptions.map((s) => s.channelId);
-    if (channelIds.length === 0) return json({ videos: [], channels: [] });
+    if (channelIds.length === 0) return json<SearchResults>({ videos: [], channels: [] });
   }
 
   let videos: Video[] = [];
@@ -70,5 +70,5 @@ export const GET = route(async (req) => {
     channels = await toChannels(rows);
   }
 
-  return json({ videos, channels });
+  return json<SearchResults>({ videos, channels });
 });
