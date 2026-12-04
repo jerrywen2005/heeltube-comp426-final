@@ -44,8 +44,8 @@ Auth column: **No** = public · **Yes** = logged in (401 otherwise) · a role = 
 | `DELETE /api/playlists/[id]` | Member | `playlists/[id]/route.ts` | ✅ |
 | `POST /api/playlists/[id]/videos` | Member | `playlists/[id]/videos/route.ts` | ✅ |
 | `DELETE /api/playlists/[id]/videos/[videoId]` | Member | `playlists/[id]/videos/[videoId]/route.ts` | ✅ |
-| `GET /api/search` | No (`subscribedOnly` needs login) | `search/route.ts` | 🔲 Luke |
-| `GET /api/badges` | No | `badges/route.ts` | 🔲 Luke |
+| `GET /api/search` | No (`subscribedOnly` needs login) | `search/route.ts` | ✅ |
+| `GET /api/badges` | No | `badges/route.ts` | ✅ |
 
 Also: `GET /auth/confirm` (`app/auth/confirm/route.ts`) is where the confirmation email's link lands. It is a page callback, not part of the API.
 
@@ -55,3 +55,8 @@ Also: `GET /auth/confirm` (`app/auth/confirm/route.ts`) is where the confirmatio
 2. Write the handler with `route()`, `readBody`/`readQuery`, `requireSubject()`/`getSubject()`, and the checks in `server/auth/permissions.ts`.
 3. Return a shape from `server/models/responses.ts`, using the serializers in `server/queries/`.
 4. Update this table and the team's API doc in the same PR.
+
+## Search and badges
+
+- `GET /api/search?q=&type=all|videos|channels&subscribedOnly=true|false&limit=&offset=` returns `SearchResults`: `{ videos: Video[], channels: Channel[] }`. A list the `type` filter leaves out is `[]`. Videos are ranked by full-text match (`websearch_to_tsquery` on `search_vector`); channels match `name` with `ILIKE`, A–Z. `subscribedOnly=true` without a login is a 401.
+- `GET /api/badges` returns `{ badges: Badge[] }`.
