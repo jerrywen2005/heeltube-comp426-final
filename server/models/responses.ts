@@ -91,4 +91,7 @@ export type Playlist = {
 
 export type Membership = { channel: Channel; role: MemberRole; badge: Badge | null };
 
+/** GET /api/search. A list the `type` filter leaves out comes back empty. */
+export type SearchResults = { videos: Video[]; channels: Channel[] };
+
 export type ApiErrorBody = { error: string };
