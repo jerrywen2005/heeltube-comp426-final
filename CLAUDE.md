@@ -6,7 +6,20 @@ Read before coding: `docs/architecture.md` (why things are built this way), `doc
 
 ## Source of truth
 
-The submitted "HeelTube COMP426 Final Project Plan" (Description + Database Schema and API Documentation) defines the features, the 10 tables, and the 40 REST endpoints. Table, column, endpoint, and JSON field names must match it. If you need to change a shape, change `server/models/responses.ts`, the endpoint, and `docs/api.md` in the same PR.
+The team's submitted design docs (kept in Google Docs, not in this repo) define the features, the 10 tables, and the 40 REST endpoints. The repo's copy of that contract is:
+
+- `server/db/schema.ts`: tables and columns
+- `docs/api.md`: every endpoint, its auth level, and its exact request and response shape
+- `server/models/inputs.ts` (requests) and `server/models/responses.ts` (shared JSON objects)
+
+Names must stay as they are. If you need to change a shape, change `responses.ts`, the endpoint, and `docs/api.md` in the same PR, and tell Jerry so the Google Doc can be updated.
+
+## Before you start
+
+1. Have Jerry add you as a collaborator on `jerrywen2005/heeltube-comp426-final`, then clone it.
+2. Get the shared `.env` values privately from Jerry or Luke and copy `.env.example` to `.env`. Never commit `.env`.
+3. `npm install`, then `gh auth login` (needed to open PRs).
+4. Check what is already done in `docs/team.md` before starting a task.
 
 ## Stack
 
@@ -24,7 +37,7 @@ Files never go through the API: the browser gets a signed URL from `POST /api/up
 - Throw `badRequest` / `forbidden` / `notFound` / `unauthorized` from `server/http.ts`; never build error responses by hand.
 - Return the shared shapes from `server/models/responses.ts`; reuse the serializers in `server/queries/` instead of writing new ones.
 - Public pages work logged out. Protected pages call `requireUser()` in their `page.tsx` server component.
-- Comments in code explain *why* (decisions, constraints), not what each line does. Keep code simple, at a college-course level. No new libraries without asking the team.
+- Comments in code explain *why* (decisions, constraints), not what each line does. Keep code simple, at a college-course level. No new npm libraries without asking the team. Adding shadcn/ui components (`npx shadcn@latest add dialog`) is fine; they go in `components/ui/`.
 - Only Jerry edits `server/db/schema.ts`; ask in the group chat for schema changes.
 
 ## Git workflow

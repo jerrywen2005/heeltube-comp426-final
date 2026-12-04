@@ -19,13 +19,13 @@ Remaining:
 
 ## Luke: Supabase, search, and slideshow
 
-- [ ] **Project setup.** Create the Supabase project and share the three `.env` values privately (never commit them). Run `npm run db:push`, then the SQL in `supabase/sql/` in order (see `supabase/README.md`).
-- [ ] **`feature/rls-policies`:** add `supabase/sql/03_rls.sql`. Enable RLS on all 10 tables and add `select` policies for `anon` and `authenticated` (the whole site is publicly readable). Add *no* insert/update/delete policies: every write goes through our API, which connects with `DATABASE_URL` and is not affected by RLS.
-- [ ] **`feature/storage-setup`:** create public buckets `videos` (50 MB, `video/*`), `thumbnails`, `banners` (5 MB, `image/*`), `avatars` (2 MB, `image/*`). Add `supabase/sql/04_storage_policies.sql` so `authenticated` users can insert, update, and delete only objects whose first folder is their own id: `(storage.foldername(name))[1] = auth.uid()::text`. Uploads fail until this exists.
-- [ ] **Auth settings (dashboard, no PR):** turn on "Confirm email"; set Site URL and redirect URLs (localhost and the Vercel URL from Jerry); change the "Confirm signup" template link to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email`. The built-in mailer allows only a few emails per hour, so create demo accounts early.
-- [ ] **`feature/search-api`:** `GET /api/search` and `GET /api/badges`, per the API doc. Search videos with `search_vector @@ websearch_to_tsquery('english', q)`, ordered by `ts_rank`, and search channels with `name ILIKE`. `subscribedOnly=true` requires login (`requireSubject`) and limits both to subscribed channels. Reuse `findVideos`/`toChannels` from `server/queries/`, `SearchQuery` from `server/models/inputs.ts`, and update `docs/api.md`.
+Done: Supabase project; `supabase/sql/03_rls.sql`, `04_storage_policies.sql` and `05_seed_demo.sql` (#13, #14, #16); `GET /api/search` and `GET /api/badges` (#15). The live project is in use, so **don't run `db:push` or the setup SQL against it** without telling the team. After any `db:push`, re-run `03_rls.sql` (see `supabase/README.md`).
+
+- [ ] **Re-apply `03_rls.sql` on the live project.** On 2026-12-04, RLS was on but the tables had no "Public read" policies, most likely dropped by a later `db:push`. The app is unaffected (it reads through `DATABASE_URL`), but the live project should match the repo.
+- [ ] **Auth settings (dashboard, no PR):** confirm "Confirm email" is on; set Site URL and redirect URLs (localhost plus the Vercel URL from Jerry); set the "Confirm signup" template link to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email`. The built-in mailer only sends a few emails per hour, so create demo accounts early.
+- [ ] **Demo content:** sign up the demo accounts, upload a few 1–2 minute clips, and re-run `05_seed_demo.sql` to fill the playlist.
+- [ ] **Schema screenshot** (Supabase Schema Visualizer) for the schema doc.
 - [ ] **Slideshow** for the demo presentation.
-- [ ] **`feature/demo-seed`:** demo content through the app or `supabase/sql/05_seed_demo.sql`: a COMP 426 class channel with a TA, a club channel with an officer, a few 1–2 minute clips, and one playlist. Take the Supabase Schema Visualizer screenshot for the schema doc.
 
 ## Daniel: UI, remaining pages, polish
 
@@ -33,7 +33,7 @@ Remaining:
 - [ ] **`feature/sidebar`:** YouTube-style left sidebar: Home, Subscriptions, subscribed channels (`GET /api/me/subscriptions`), your channels (`useMe().data.memberships`), and "Create channel". It collapses on mobile.
 - [ ] **`feature/settings-and-channel-forms`:** `/settings/profile` (display name, bio, avatar via `uploadFile("avatars", file)` then `PATCH /api/me`); `/channels/new` (`POST /api/channels`, then go to `/c/<handle>`); an owner-only "Edit channel" on the channel page (name, description, avatar, banner via `PATCH /api/channels/[id]`).
 - [ ] **`feature/playlist-pages`:** `/playlist/[id]` (`GET /api/playlists/[id]`, videos in order, play the next one); on the channel Playlists tab, let members create playlists and add or remove videos.
-- [ ] **`feature/search-page`:** `/search?q=` with Videos / Channels results and a "Subscribed only" toggle, using Luke's endpoint (build against the API doc shape while it is in progress).
+- [ ] **`feature/search-page`:** `/search?q=` with Videos / Channels results and a "Subscribed only" toggle, using `GET /api/search` (done; shape in `docs/api.md`).
 - [ ] **`feature/ui-polish`:** loading skeletons, empty states, mobile layout, video card hover styles, and on the watch page a "More from this channel" column (`GET /api/channels/[id]/videos`).
 
 Use the existing hooks and components: `useMe`, `useVideoFeed`, `VideoGrid`, `BadgePill`, `UserAvatar`, `apiFetch`, and `uploadFile`. Don't add new API calls that bypass `apiFetch`.
