@@ -10,7 +10,7 @@
 -- URL without a select policy; the select policy below only covers listing
 -- and the Storage API, which upserts use.
 --
--- The size limits match MAX_VIDEO_BYTES / MAX_IMAGE_BYTES in
+-- The size limits match maxUploadBytes() in
 -- server/models/inputs.ts, so the browser's "too big" check and Storage agree.
 -- Only common formats are allowed, so a file every browser can show is the
 -- only kind that gets stored.
@@ -20,7 +20,7 @@
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values
   ('videos',     'videos',     true, 52428800, '{video/mp4,video/webm,video/quicktime}'),
   ('thumbnails', 'thumbnails', true, 5242880,  '{image/jpeg,image/png,image/webp}'),
-  ('avatars',    'avatars',    true, 5242880,  '{image/jpeg,image/png,image/webp}'),
+  ('avatars',    'avatars',    true, 2097152,  '{image/jpeg,image/png,image/webp}'),
   ('banners',    'banners',    true, 5242880,  '{image/jpeg,image/png,image/webp}')
 on conflict (id) do update set
   public = excluded.public,
