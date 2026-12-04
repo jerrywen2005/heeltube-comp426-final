@@ -14,6 +14,19 @@ export const UNC_EMAIL_DOMAIN = "@unc.edu";
 /** Supabase's free plan caps a single file at 50 MB. */
 export const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+/** Avatars show at small sizes, so the Storage bucket allows less. */
+export const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
+
+/**
+ * Must match each bucket's file_size_limit in
+ * supabase/sql/04_storage_policies.sql, or a file passes our check and then
+ * fails at Storage with a less helpful error.
+ */
+export function maxUploadBytes(bucket: UploadBucket): number {
+  if (bucket === "videos") return MAX_VIDEO_BYTES;
+  if (bucket === "avatars") return MAX_AVATAR_BYTES;
+  return MAX_IMAGE_BYTES;
+}
 
 const uuid = z.string().uuid();
 const optionalText = (max: number) => z.string().trim().max(max).nullish();
@@ -74,7 +87,7 @@ export const CreateUploadInput = z
   .superRefine((input, ctx) => {
     const isVideo = input.bucket === "videos";
     const expected = isVideo ? "video/" : "image/";
-    const max = isVideo ? MAX_VIDEO_BYTES : MAX_IMAGE_BYTES;
+    const max = maxUploadBytes(input.bucket);
     if (!input.contentType.startsWith(expected)) {
       ctx.addIssue({ code: "custom", path: ["contentType"], message: `must be ${expected}*` });
     }

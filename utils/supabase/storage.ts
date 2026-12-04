@@ -11,16 +11,12 @@
  * away instead of after a long upload; the API checks again.
  */
 
-import {
-  MAX_IMAGE_BYTES,
-  MAX_VIDEO_BYTES,
-  type UploadBucket,
-} from "@/server/models/inputs";
+import { maxUploadBytes, type UploadBucket } from "@/server/models/inputs";
 import { apiFetch } from "@/utils/api/client";
 import { createSupabaseComponentClient } from "./clients/component";
 
 export async function uploadFile(bucket: UploadBucket, file: File): Promise<string> {
-  const max = bucket === "videos" ? MAX_VIDEO_BYTES : MAX_IMAGE_BYTES;
+  const max = maxUploadBytes(bucket);
   if (file.size > max) {
     throw new Error(`${file.name} is larger than ${max / 1024 / 1024} MB.`);
   }
