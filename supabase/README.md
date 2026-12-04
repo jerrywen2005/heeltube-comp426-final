@@ -11,3 +11,5 @@ The tables come from Drizzle (`server/db/schema.ts`); everything Drizzle cannot 
 | `sql/05_seed_demo.sql` (optional) | Demo channels and content | Luke |
 
 Every file should be safe to re-run (`create or replace`, `on conflict do nothing`, `drop ... if exists`).
+
+**After every `npm run db:push`, re-run `sql/03_rls.sql`.** The Drizzle schema declares no RLS policies, so a push may drop the policies and turn RLS back off. Check with `select tablename, rowsecurity from pg_tables where schemaname = 'public';` (every row should be `true`).
