@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import Header from "@/components/header";
 import { ThemeProvider } from "@/components/theme/theme-provider";
+import { QueryProvider } from "@/utils/api/provider";
 import "@/styles/globals.css";
 
 export const metadata: Metadata = {
@@ -16,7 +18,10 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body className="antialiased">
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
-          {children}
+          <QueryProvider>
+            <Header />
+            <main className="px-4 pb-12">{children}</main>
+          </QueryProvider>
         </ThemeProvider>
       </body>
     </html>
