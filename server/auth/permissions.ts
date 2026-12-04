@@ -49,3 +49,14 @@ export function requireCreatorOrOwner(
     throw forbidden("Only the creator or the channel owner can do that.");
   }
 }
+
+/**
+ * Uploads are stored under `<userId>/...` (see POST /api/uploads). Saving a
+ * path that is not under the caller's folder would let someone attach
+ * another user's file, so every saved path is checked here.
+ */
+export function requireOwnUpload(subject: Subject, path: string | null | undefined) {
+  if (path && !path.startsWith(`${subject.id}/`)) {
+    throw forbidden("That file was not uploaded by you.");
+  }
+}
