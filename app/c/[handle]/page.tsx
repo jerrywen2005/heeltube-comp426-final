@@ -13,6 +13,7 @@ import { useState } from "react";
 import { OrgKindLabel } from "@/components/badge-pill";
 import ChannelMembers from "@/components/channel-members";
 import ChannelPlaylists from "@/components/channel-playlists";
+import { ChannelLeaders, ProfileRoles } from "@/components/channel-roles";
 import EditChannelForm from "@/components/edit-channel-form";
 import Loading from "@/components/loading";
 import SubscribeButton from "@/components/subscribe-button";
@@ -65,9 +66,14 @@ export default function ChannelPage() {
             </h1>
             <p className="text-muted-foreground text-sm">
               @{channel.handle} · {channel.videoCount} videos
-              {channel.type === "org" && <> · owned by {owner.displayName}</>}
             </p>
             {channel.description && <p className="mt-1 text-sm">{channel.description}</p>}
+            {/* The org channel's owner appears under Leadership, with their badge. */}
+            {channel.type === "personal" ? (
+              <ProfileRoles username={owner.username} />
+            ) : (
+              <ChannelLeaders channelId={channel.id} />
+            )}
           </div>
         </div>
         <div className="flex items-center gap-3">

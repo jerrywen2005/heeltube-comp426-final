@@ -29,12 +29,16 @@ export default function Sidebar() {
 
   const item = (href: string) =>
     cn(
-      "hover:bg-muted flex items-center gap-3 rounded-lg px-3 py-2 text-sm",
-      pathname === href && "bg-muted font-semibold",
+      "hover:bg-sidebar-accent/60 flex items-center gap-3 rounded-lg border-l-4 border-transparent px-3 py-2 text-sm transition-colors",
+      // The current page gets a light-blue fill and a Carolina blue edge.
+      pathname === href &&
+        "bg-sidebar-accent text-sidebar-accent-foreground border-carolina font-semibold",
     );
 
   return (
-    <nav className="hidden w-60 shrink-0 flex-col gap-1 overflow-y-auto px-2 pb-6 md:flex">
+    // Sticks below the header (69px: 4px stripe + 64px bar + 1px border) and
+    // scrolls on its own, so it stays put while the page scrolls.
+    <nav className="bg-sidebar text-sidebar-foreground border-sidebar-border sticky top-[69px] hidden h-[calc(100dvh-69px)] w-60 shrink-0 flex-col gap-1 overflow-y-auto border-r px-2 pt-3 pb-6 md:flex">
       <Link href="/" className={item("/")}>
         <Home className="size-5" /> Home
       </Link>

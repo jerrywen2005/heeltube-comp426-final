@@ -91,6 +91,21 @@ export type Playlist = {
 
 export type Membership = { channel: Channel; role: MemberRole; badge: Badge | null };
 
+/**
+ * An org channel where a person is the owner or holds a badge. Owners are
+ * included even without a badge (a club owner has none), so a profile can
+ * show "Owner of UNC Video Club" next to "Teacher in COMP 426".
+ */
+export type ProfileRole = { channel: ChannelRef; role: MemberRole; badge: Badge | null };
+
+/** GET /api/users/[username]. */
+export type UserProfile = {
+  profile: ProfileWithBio;
+  personalChannel: Channel;
+  badges: { badge: Badge; channel: { handle: string; name: string } }[];
+  roles: ProfileRole[];
+};
+
 /** GET /api/search. A list the `type` filter leaves out comes back empty. */
 export type SearchResults = { videos: Video[]; channels: Channel[] };
 

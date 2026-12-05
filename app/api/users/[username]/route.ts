@@ -1,9 +1,13 @@
-/** GET /api/users/[username]: public profile page data, including badges earned in every channel. */
+/**
+ * GET /api/users/[username]: public profile page data, including badges
+ * earned in every channel and the org channels this person runs.
+ */
 
 import { db } from "@/server/db";
 import { json, notFound, route } from "@/server/http";
-import { toBadge } from "@/server/queries/badges";
-import { findPersonalChannel, toChannel } from "@/server/queries/channels";
+import type { UserProfile } from "@/server/models/responses";
+import { toBadge, toBadgeOrNull } from "@/server/queries/badges";
+import { findPersonalChannel, toChannel, toChannelRef } from "@/server/queries/channels";
 import { toProfileWithBio } from "@/server/queries/profiles";
 
 export const GET = route(async (_req, ctx: RouteContext<"/api/users/[username]">) => {
@@ -13,19 +17,38 @@ export const GET = route(async (_req, ctx: RouteContext<"/api/users/[username]">
   });
   if (!profile) throw notFound("User");
 
-  const [personal, badged] = await Promise.all([
+  // One query covers both lists: `badges` (from the API doc) only needs the
+  // badged rows, and `roles` also needs owner rows, since owning a club or
+  // organization channel comes with no badge.
+  const [personal, notable] = await Promise.all([
     findPersonalChannel(profile.id),
     db.query.channelMembersTable.findMany({
-      where: { userId: profile.id, badgeId: { isNotNull: true } },
-      with: { badge: true, channel: { columns: { handle: true, name: true } } },
+      where: {
+        userId: profile.id,
+        OR: [{ role: "owner" }, { badgeId: { isNotNull: true } }],
+      },
+      with: { badge: true, channel: true },
+      orderBy: { joinedAt: "asc" },
     }),
   ]);
 
-  return json({
+  return json<UserProfile>({
     profile: toProfileWithBio(profile),
     personalChannel: await toChannel(personal),
-    badges: badged.flatMap((m) =>
-      m.badge ? [{ badge: toBadge(m.badge), channel: m.channel }] : [],
+    badges: notable.flatMap((m) =>
+      m.badge
+        ? [
+            {
+              badge: toBadge(m.badge),
+              channel: { handle: m.channel.handle, name: m.channel.name },
+            },
+          ]
+        : [],
     ),
+    roles: notable.map((m) => ({
+      channel: toChannelRef(m.channel),
+      role: m.role,
+      badge: toBadgeOrNull(m.badge),
+    })),
   });
 });
