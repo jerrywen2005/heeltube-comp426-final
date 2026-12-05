@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Header from "@/components/header";
+import Sidebar from "@/components/sidebar";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { QueryProvider } from "@/utils/api/provider";
 import "@/styles/globals.css";
@@ -20,7 +21,10 @@ export default function RootLayout({
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
           <QueryProvider>
             <Header />
-            <main className="px-4 pb-12">{children}</main>
+            <div className="flex">
+              <Sidebar />
+              <main className="min-w-0 flex-1 px-4 pb-12">{children}</main>
+            </div>
           </QueryProvider>
         </ThemeProvider>
       </body>
