@@ -21,7 +21,7 @@ Remaining:
 
 Done: Supabase project; `supabase/sql/03_rls.sql`, `04_storage_policies.sql` and `05_seed_demo.sql` (#13, #14, #16); `GET /api/search` and `GET /api/badges` (#15). The live project is in use, so **don't run `db:push` or the setup SQL against it** without telling the team. After any `db:push`, re-run `03_rls.sql` (see `supabase/README.md`).
 
-- [ ] **Re-apply `03_rls.sql` on the live project.** On 2026-12-04, RLS was on but the tables had no "Public read" policies, most likely dropped by a later `db:push`. The app is unaffected (it reads through `DATABASE_URL`), but the live project should match the repo.
+- [x] **Re-apply `03_rls.sql` on the live project.** Done 2026-12-04: all 10 tables have RLS on and a "Public read" policy. Re-run it after any future `db:push`.
 - [ ] **Auth settings (dashboard, no PR):** under Authentication → URL Configuration, set **Site URL** to `https://heeltube-comp426-final-vkpr.vercel.app` and add **Redirect URLs** `http://localhost:3000/**` and `https://heeltube-comp426-final-vkpr.vercel.app/**` (Supabase ignores a redirect that is not on this list and falls back to Site URL). Set the "Confirm signup" template link to `{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=email`, so each link opens on the site the user signed up from. Confirm "Confirm email" is on. The built-in mailer only sends a few emails per hour, so create demo accounts early.
 - [ ] **Demo content:** sign up the demo accounts, upload a few 1–2 minute clips, and re-run `05_seed_demo.sql` so there are class and club channels, badges, and a playlist to show.
 - [ ] **Schema screenshot** (Supabase Schema Visualizer) for the schema doc.
