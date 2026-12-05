@@ -17,7 +17,7 @@ Names must stay as they are. If you need to change a shape, change `responses.ts
 ## Before you start
 
 1. Have Jerry add you as a collaborator on `jerrywen2005/heeltube-comp426-final`, then clone it.
-2. Get the shared `.env` values privately from Jerry or Luke and copy `.env.example` to `.env`. Never commit `.env`.
+2. Get the shared `.env` values privately from Jerry or Luke and copy `.env.example` to `.env`. `DATABASE_URL` must use port **6543** (transaction pooler); 5432 runs out of connections. Never commit `.env`.
 3. `npm install`, then `gh auth login` (needed to open PRs).
 4. Check what is already done in `docs/team.md` before starting a task.
 
