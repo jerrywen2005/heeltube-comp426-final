@@ -11,8 +11,8 @@ Sign up with an `@unc.edu` email, watch and upload videos, like, comment, and su
 | Member | Contributions |
 | --- | --- |
 | Luke Aiello | Initial project plan, Supabase setup and security, search, demo slideshow |
-| Daniel Wang | Detailed planning: the project description and the database schema and API documentation; UI design and remaining pages |
-| Jerry Wen | Architecture, database schema, API, core pages, deployment |
+| Daniel Wang | Detailed planning: the project description and the database schema and API documentation; UI theme and polish |
+| Jerry Wen | Architecture, database schema, API, pages, deployment |
 | Everyone | Demo video recording |
 
 ## Getting started
