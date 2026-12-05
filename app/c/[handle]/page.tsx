@@ -9,8 +9,10 @@ import { useQuery } from "@tanstack/react-query";
 import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { useState } from "react";
 import { OrgKindLabel } from "@/components/badge-pill";
 import ChannelMembers from "@/components/channel-members";
+import EditChannelForm from "@/components/edit-channel-form";
 import Loading from "@/components/loading";
 import SubscribeButton from "@/components/subscribe-button";
 import { Button } from "@/components/ui/button";
@@ -39,6 +41,7 @@ export default function ChannelPage() {
     queryKey: ["/api/channels", handle],
     queryFn: () => apiFetch<ChannelPageData>(`/api/channels/${handle}`),
   });
+  const [editing, setEditing] = useState(false);
 
   if (isLoading) return <Loading />;
   if (error || !data) return <p className="p-6">{error?.message ?? "Channel not found."}</p>;
@@ -68,6 +71,11 @@ export default function ChannelPage() {
           </div>
         </div>
         <div className="flex items-center gap-3">
+          {myRole === "owner" && !editing && (
+            <Button variant="secondary" onClick={() => setEditing(true)}>
+              Edit channel
+            </Button>
+          )}
           {myRole && (
             <Button asChild variant="secondary">
               <Link href={`/upload?channel=${channel.id}`}>Upload here</Link>
@@ -81,6 +89,8 @@ export default function ChannelPage() {
           />
         </div>
       </div>
+
+      {editing && <EditChannelForm channel={channel} onDone={() => setEditing(false)} />}
 
       <Tabs defaultValue="videos">
         <TabsList>
