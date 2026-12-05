@@ -4,6 +4,8 @@ A YouTube-style video platform for the UNC Chapel Hill community (COMP 426 final
 
 Sign up with an `@unc.edu` email, watch and upload videos, like, comment, and subscribe. Clubs, classes, and organizations get **org channels** that many members post to, and channel owners give **badges** (Teacher, TA, Officer) so viewers can tell official posts apart.
 
+**Live site:** https://heeltube-comp426-final-vkpr.vercel.app
+
 **Stack:** Next.js 16 (App Router) · TypeScript · Tailwind + shadcn/ui · React Query · Zod · Drizzle ORM · Supabase (Postgres, Auth, Storage) · Vercel
 
 ## Team
