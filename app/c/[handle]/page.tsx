@@ -12,6 +12,7 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import { OrgKindLabel } from "@/components/badge-pill";
 import ChannelMembers from "@/components/channel-members";
+import ChannelPlaylists from "@/components/channel-playlists";
 import EditChannelForm from "@/components/edit-channel-form";
 import Loading from "@/components/loading";
 import SubscribeButton from "@/components/subscribe-button";
@@ -22,7 +23,6 @@ import VideoGrid from "@/components/video-grid";
 import type {
   Channel,
   MemberRole,
-  Playlist,
   ProfileSummary,
 } from "@/server/models/responses";
 import { apiFetch } from "@/utils/api/client";
@@ -102,7 +102,7 @@ export default function ChannelPage() {
           <ChannelVideos channelId={channel.id} />
         </TabsContent>
         <TabsContent value="playlists" className="pt-4">
-          <ChannelPlaylists channelId={channel.id} />
+          <ChannelPlaylists channelId={channel.id} myRole={myRole} />
         </TabsContent>
         {channel.type === "org" && (
           <TabsContent value="members" className="pt-4">
@@ -117,26 +117,4 @@ export default function ChannelPage() {
 function ChannelVideos({ channelId }: { channelId: string }) {
   const feed = useVideoFeed(`/api/channels/${channelId}/videos`, { sort: "newest" });
   return <VideoGrid feed={feed} emptyMessage="This channel has not posted any videos yet." />;
-}
-
-function ChannelPlaylists({ channelId }: { channelId: string }) {
-  const { data } = useQuery({
-    queryKey: ["/api/channels", channelId, "playlists"],
-    queryFn: () => apiFetch<{ playlists: Playlist[] }>(`/api/channels/${channelId}/playlists`),
-  });
-  if (data && data.playlists.length === 0) {
-    return <p className="text-muted-foreground">No playlists yet.</p>;
-  }
-  return (
-    <ul className="flex flex-col gap-2">
-      {data?.playlists.map((playlist) => (
-        <li key={playlist.id}>
-          <Link href={`/playlist/${playlist.id}`} className="font-semibold hover:underline">
-            {playlist.title}
-          </Link>{" "}
-          <span className="text-muted-foreground text-sm">· {playlist.videoCount} videos</span>
-        </li>
-      ))}
-    </ul>
-  );
 }

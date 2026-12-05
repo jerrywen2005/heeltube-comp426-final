@@ -3,31 +3,45 @@
 /**
  * Watch page: player, video info, like and subscribe, comments.
  * Public; liking, subscribing, and commenting send logged-out users to /login.
+ * With ?list=<playlistId> it shows the playlist's queue and plays the next
+ * video when this one ends.
  */
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ThumbsUp, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { BadgePill, OrgKindLabel } from "@/components/badge-pill";
 import CommentSection from "@/components/comment-section";
 import Loading from "@/components/loading";
+import PlaylistQueue from "@/components/playlist-queue";
 import SubscribeButton from "@/components/subscribe-button";
 import { Button } from "@/components/ui/button";
 import UserAvatar from "@/components/user-avatar";
 import type { VideoDetail } from "@/server/models/responses";
 import { apiFetch } from "@/utils/api/client";
-import { useMe } from "@/utils/api/hooks";
+import { useMe, usePlaylist } from "@/utils/api/hooks";
 import { formatCount, timeAgo } from "@/utils/format";
 
 type LikeResult = { liked: boolean; likeCount: number };
 
 export default function WatchPage() {
+  // useSearchParams needs a Suspense boundary in the App Router.
+  return (
+    <Suspense fallback={<Loading />}>
+      <Watch />
+    </Suspense>
+  );
+}
+
+function Watch() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const queryClient = useQueryClient();
   const { data: me } = useMe();
+  const listId = useSearchParams().get("list");
+  const { data: playlist } = usePlaylist(listId);
 
   const { data, error, isLoading } = useQuery({
     queryKey: ["/api/videos", id],
@@ -64,6 +78,12 @@ export default function WatchPage() {
   if (isLoading) return <Loading />;
   if (error || !video) return <p className="p-6">{error?.message ?? "Video not found."}</p>;
 
+  const queue = playlist?.videos ?? [];
+  const next = queue[queue.findIndex((item) => item.video.id === video.id) + 1]?.video;
+  const playNext = () => {
+    if (next) router.push(`/watch/${next.id}?list=${listId}`);
+  };
+
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-4 pt-4">
       <video
@@ -72,6 +92,7 @@ export default function WatchPage() {
         poster={video.thumbnailUrl ?? undefined}
         controls
         autoPlay
+        onEnded={playNext}
         className="aspect-video w-full rounded-xl bg-black"
       />
       <h1 className="text-xl font-bold">{video.title}</h1>
@@ -120,6 +141,8 @@ export default function WatchPage() {
         </p>
         {video.description && <p className="mt-2 whitespace-pre-wrap">{video.description}</p>}
       </div>
+
+      {playlist && <PlaylistQueue detail={playlist} currentVideoId={video.id} />}
 
       <CommentSection videoId={video.id} commentCount={video.commentCount} />
     </div>
