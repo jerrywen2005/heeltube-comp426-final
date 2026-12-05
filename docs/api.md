@@ -59,7 +59,7 @@ Conventions: request bodies are JSON. List endpoints take `?limit=` (1–50, def
 - `POST /api/auth/logout` → `{ success: true }`
 - `GET /api/me` → `{ profile: ProfileWithBio, personalChannel: Channel, memberships: Membership[] }`
 - `PATCH /api/me` `{ displayName?, bio?, avatarPath? }` → `{ profile: ProfileWithBio }`. Also renames and re-icons the personal channel.
-- `GET /api/users/[username]` → `{ profile: ProfileWithBio, personalChannel: Channel, badges: { badge: Badge, channel: { handle, name } }[] }`
+- `GET /api/users/[username]` → `{ profile: ProfileWithBio, personalChannel: Channel, badges: { badge: Badge, channel: { handle, name } }[], roles: ProfileRole[] }`. `roles` lists every org channel where the user is the owner or holds a badge (`{ channel: ChannelRef, role, badge }`); the channel page shows it as "Badges & roles".
 - `POST /api/uploads` `{ bucket: "videos" | "thumbnails" | "avatars" | "banners", fileName, contentType, sizeBytes }` → `{ path, signedUrl, token }`. Call `uploadFile(bucket, file)` from `utils/supabase/storage.ts` instead of using this directly.
 
 **Channels and members**

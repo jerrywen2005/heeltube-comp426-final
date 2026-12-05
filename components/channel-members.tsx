@@ -40,6 +40,8 @@ export default function ChannelMembers({
   const refresh = () => {
     queryClient.invalidateQueries({ queryKey: membersKey });
     queryClient.invalidateQueries({ queryKey: ["/api/me"] });
+    // Profiles list a person's badges and roles, so a badge change shows there too.
+    queryClient.invalidateQueries({ queryKey: ["/api/users"] });
   };
 
   const add = useMutation({

@@ -40,6 +40,8 @@ export default function NewChannelForm() {
       // The new channel shows up in the sidebar and the upload picker.
       queryClient.invalidateQueries({ queryKey: ["/api/me"] });
       queryClient.invalidateQueries({ queryKey: ["/api/me/channels"] });
+      // The creator's profile now lists them as this channel's owner.
+      queryClient.invalidateQueries({ queryKey: ["/api/users"] });
       router.push(`/c/${channel.handle}`);
     },
   });

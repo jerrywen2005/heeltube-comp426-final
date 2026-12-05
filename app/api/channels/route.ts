@@ -37,12 +37,22 @@ export const POST = route(async (req) => {
         description: input.description,
       })
       .returning();
-    await tx.insert(channelMembersTable).values({
-      channelId: created.id,
-      userId: subject.id,
-      role: "owner",
-      badgeId: teacher?.id ?? null,
-    });
+    // The live database has an `on_org_channel_created` trigger that already
+    // inserts this owner row, so a plain insert hit the primary key and every
+    // create failed with "That already exists." Upserting works with or
+    // without the trigger, and still sets the Teacher badge, which it doesn't.
+    await tx
+      .insert(channelMembersTable)
+      .values({
+        channelId: created.id,
+        userId: subject.id,
+        role: "owner",
+        badgeId: teacher?.id ?? null,
+      })
+      .onConflictDoUpdate({
+        target: [channelMembersTable.channelId, channelMembersTable.userId],
+        set: { role: "owner", badgeId: teacher?.id ?? null },
+      });
     return created;
   });
 
