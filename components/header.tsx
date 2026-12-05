@@ -6,7 +6,7 @@
  */
 
 import { useQueryClient } from "@tanstack/react-query";
-import { LogOut, Play, Search, Settings, Upload, UserRound } from "lucide-react";
+import { LogOut, Play, Plus, Search, Settings, Upload, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -71,6 +71,9 @@ export default function Header() {
               <DropdownMenuContent align="end">
                 <DropdownMenuItem onClick={() => router.push(`/c/${me.personalChannel.handle}`)}>
                   <UserRound /> Your channel
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => router.push("/channels/new")}>
+                  <Plus /> Create channel
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => router.push("/settings/profile")}>
                   <Settings /> Settings
