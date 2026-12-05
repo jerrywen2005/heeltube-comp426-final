@@ -5,7 +5,14 @@
  */
 
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import type { Channel, Membership, ProfileWithBio, Video } from "@/server/models/responses";
+import type {
+  Channel,
+  MemberRole,
+  Membership,
+  Playlist,
+  ProfileWithBio,
+  Video,
+} from "@/server/models/responses";
 import { apiFetch, ApiClientError, withQuery } from "./client";
 
 export type Me = {
@@ -26,6 +33,32 @@ export function useMe() {
         throw error;
       }
     },
+  });
+}
+
+/**
+ * The signed-in user's role in a channel, from `useMe` (no extra request).
+ * Only for showing or hiding controls; the API checks permissions itself.
+ */
+export function useMyRole(channelId: string | undefined): MemberRole | null {
+  const { data: me } = useMe();
+  if (!me || !channelId) return null;
+  if (me.personalChannel.id === channelId) return "owner";
+  return me.memberships.find((m) => m.channel.id === channelId)?.role ?? null;
+}
+
+export type PlaylistDetail = {
+  playlist: Playlist;
+  channel: Channel;
+  videos: { video: Video; position: number }[];
+};
+
+/** One playlist with its videos in order (playlist page and watch-page queue). */
+export function usePlaylist(id: string | null) {
+  return useQuery({
+    queryKey: ["/api/playlists", id],
+    enabled: Boolean(id),
+    queryFn: () => apiFetch<PlaylistDetail>(`/api/playlists/${id}`),
   });
 }
 
