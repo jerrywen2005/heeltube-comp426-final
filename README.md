@@ -4,6 +4,8 @@ A YouTube-style video platform for the UNC Chapel Hill community (COMP 426 final
 
 Sign up with an `@unc.edu` email, watch and upload videos, like, comment, and subscribe. Clubs, classes, and organizations get **org channels** that many members post to, and channel owners give **badges** (Teacher, TA, Officer) so viewers can tell official posts apart.
 
+**Live site:** https://heeltube-comp426-final-vkpr.vercel.app
+
 **Stack:** Next.js 16 (App Router) · TypeScript · Tailwind + shadcn/ui · React Query · Zod · Drizzle ORM · Supabase (Postgres, Auth, Storage) · Vercel
 
 ## Team
@@ -11,8 +13,8 @@ Sign up with an `@unc.edu` email, watch and upload videos, like, comment, and su
 | Member | Contributions |
 | --- | --- |
 | Luke Aiello | Initial project plan, Supabase setup and security, search, demo slideshow |
-| Daniel Wang | Detailed planning: the project description and the database schema and API documentation; UI design and remaining pages |
-| Jerry Wen | Architecture, database schema, API, core pages, deployment |
+| Daniel Wang | Detailed planning: the project description and the database schema and API documentation; UI theme and polish |
+| Jerry Wen | Architecture, database schema, API, pages, deployment |
 | Everyone | Demo video recording |
 
 ## Getting started

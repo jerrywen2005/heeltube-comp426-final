@@ -36,7 +36,7 @@ uploadFile() ──signed URL from POST /api/uploads─────────�
 
 **Counts are computed, not stored.** Likes, subscribers, comments, and replies are counted from join tables with one `GROUP BY` per page (`server/queries/counts.ts`). Only `view_count` is stored, because views are anonymous.
 
-**Search.** `videos.search_vector` is a generated `tsvector` with a GIN index, maintained by Postgres. `GET /api/search` should use `websearch_to_tsquery` against it for videos and `ILIKE` on channel names.
+**Search.** `videos.search_vector` is a generated `tsvector` with a GIN index, maintained by Postgres. `GET /api/search` uses `websearch_to_tsquery` against it for videos and `ILIKE` on channel names.
 
 ## Folder map
 
